@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import { z } from "zod";
 import { prisma } from "../database/prisma";
+import { AppError } from "@/utils/AppError";
 
 class UserController {
   async create(request: Request, response: Response) {
@@ -15,6 +16,16 @@ class UserController {
     });
 
     const { name, email, role, password } = userSchema.parse(request.body);
+
+    const userExists = await prisma.user.findUnique({
+      where: {
+        email
+      }
+    });
+
+    if (userExists) {
+      throw new AppError("User already exists - try new email", 409);
+    }
 
     // Implements Validation and User Creation Logic Here
 

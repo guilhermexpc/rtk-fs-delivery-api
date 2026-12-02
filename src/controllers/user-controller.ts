@@ -1,18 +1,20 @@
 import { Request, Response } from "express";
 import { z } from "zod";
 import { prisma } from "../database/prisma";
+import bcrypt from "bcrypt";
+
 import { AppError } from "@/utils/AppError";
 
 class UserController {
   async create(request: Request, response: Response) {
     const userSchema = z.object({
-      name: z.string().max(200),
+      name: z.string().trim().min(3).max(200),
       email: z.email().max(255),
+      password: z.string().min(6).max(255),
       role: z.preprocess(
         (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
         z.enum(["CUSTOMER", "SALES"]).default("CUSTOMER")
-      ),
-      password: z.string().min(6).max(255)
+      )
     });
 
     const { name, email, role, password } = userSchema.parse(request.body);
@@ -27,18 +29,21 @@ class UserController {
       throw new AppError("User already exists - try new email", 409);
     }
 
-    // Implements Validation and User Creation Logic Here
+    const saltRounds = 10;
+    const hashedPassword = await bcrypt.hash(password, saltRounds);
 
-    const user = await prisma.user.create({
+    const newUser = await prisma.user.create({
       data: {
         name: name,
         email: email,
         role: role,
-        password: password
+        password: hashedPassword
       }
     });
 
-    return response.status(201).json({ message: "User created successfully", user });
+    const { password: _, ...userWithoutPassword } = newUser;
+
+    return response.status(201).json({ message: "User created successfully", userWithoutPassword });
   }
 }
 

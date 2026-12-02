@@ -11,3 +11,64 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+enum UserRole {
+  CUSTOMER
+  SALES
+}
+
+enum DeliveryStatus {
+  PENDING
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+model User {
+  id String @id @default(uuid()) @db.Uuid
+
+  name String @db.VarChar(200)
+  email String @unique @db.VarChar(254)
+  role UserRole @default(CUSTOMER)
+  password String @db.VarChar(255)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  deliveries Delivery[]
+
+  @@map("users")
+}
+
+model Delivery {
+  id String @id @default(uuid()) @db.Uuid  
+  userId String @map("user_id") @db.Uuid
+
+  address String @db.VarChar(500)
+  status DeliveryStatus @default(PENDING)
+  description String?
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id])
+  logs DeliveryLog[]
+
+  @@map("deliveries")
+}
+
+model DeliveryLog {
+  id String @id @default(uuid()) @db.Uuid
+  deliveryId String @map("delivery_id") @db.Uuid
+
+  description String?
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  delivery Delivery @relation(fields: [deliveryId], references: [id])
+
+  @@map("delivery_logs")
+}
+
+

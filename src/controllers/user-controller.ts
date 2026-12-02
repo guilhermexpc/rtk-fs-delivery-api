@@ -7,12 +7,10 @@ class UserController {
     const userSchema = z.object({
       name: z.string().max(200),
       email: z.email().max(255),
-      // role: z.enum(["CUSTOMER", "SALES"]),
-      // role: z.preprocess(
-      //   (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
-      //   z.enum(["CUSTOMER", "SALES"]).default("CUSTOMER")
-      // ),
-      role: z.enum(["CUSTOMER", "SALES"]).default("CUSTOMER"),
+      role: z.preprocess(
+        (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
+        z.enum(["CUSTOMER", "SALES"]).default("CUSTOMER")
+      ),
       password: z.string().min(6).max(255)
     });
 

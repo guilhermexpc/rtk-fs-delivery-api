@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import { z } from "zod";
 import { prisma } from "../database/prisma";
+import { UserRole, DeliveryStatus } from "../../generated/prisma/enums";
 import bcrypt from "bcrypt";
 
 import { AppError } from "@/utils/AppError";
@@ -13,7 +14,7 @@ class UserController {
       password: z.string().min(6).max(255),
       role: z.preprocess(
         (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
-        z.enum(["CUSTOMER", "SALES"]).default("CUSTOMER")
+        z.enum([UserRole.CUSTOMER, UserRole.SALES]).default(UserRole.CUSTOMER)
       )
     });
 

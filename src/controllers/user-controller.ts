@@ -10,8 +10,14 @@ class UserController {
   async create(request: Request, response: Response) {
     const userSchema = z.object({
       name: z.string().trim().min(3).max(200),
-      email: z.email().max(255),
-      password: z.string().min(6).max(255),
+      email: z.email().lowercase().max(255),
+      password: z
+        .string()
+        .min(6)
+        .max(72)
+        .refine((value) => value.trim().length > 0, {
+          message: "Password cannot be empty or contain only spaces"
+        }),
       role: z.preprocess(
         (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
         z.enum([UserRole.CUSTOMER, UserRole.SALES]).default(UserRole.CUSTOMER)

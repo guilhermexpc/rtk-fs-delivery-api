@@ -1,9 +1,11 @@
 import { Request, Response } from "express";
 import { prisma } from "../database/prisma";
 import { compare } from "bcrypt";
+import jwt from "jsonwebtoken";
 import { z } from "zod";
 
 import { AppError } from "@/utils/AppError";
+import { authConfig } from "@/configuration/auth";
 
 class SessionController {
   async create(request: Request, response: Response) {
@@ -28,7 +30,14 @@ class SessionController {
       throw new AppError("Email or password is invalid", 404);
     }
 
-    return response.status(200).json({ message: "Session created successfully", user });
+    const token = jwt.sign({ role: user.role, email: user.email }, authConfig.jwt.secret, {
+      subject: user.id,
+      expiresIn: authConfig.jwt.expiresIn
+    });
+
+    const { password: _, ...userWithoutPassword } = user;
+
+    return response.status(200).json({ message: "Session created successfully", user: userWithoutPassword, token });
   }
 }
 
